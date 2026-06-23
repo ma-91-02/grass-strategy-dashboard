@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Grass — Social & Ads Strategy</title>
+<style>
+:root{--lap:#1C4C9C;--lap2:#11306e;--gold:#B8860B;--gold2:#E2C067;--bg:#FAF6EE;--card:#fff;--ink:#1f1b14;--mut:#5F5E5A;--line:#e3d9c4;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--lap2),var(--lap));color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+header h1{margin:0;font-size:22px;color:var(--gold2)}
+header .sub{font-size:13px;color:#cfe0fb;width:100%;margin-top:2px}
+.langs button{background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--gold2);border-radius:8px;padding:6px 14px;margin-inline-start:6px;cursor:pointer;font-size:14px}
+.langs button.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2a06;font-weight:bold}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:14px 22px 0}
+.tabs button{background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:9px 14px;cursor:pointer;font-size:14px;color:var(--lap2)}
+.tabs button.active{background:var(--lap);color:#fff;border-color:var(--lap);font-weight:bold}
+main{padding:18px 22px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--gold);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(28,76,156,.06)}
+.card h2{margin:0 0 12px;color:var(--lap2);font-size:19px}
+.row{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.row:last-child{border-bottom:none}
+.row .k{color:var(--lap);font-weight:bold;min-width:150px}
+.bar{height:22px;border-radius:6px;background:linear-gradient(90deg,var(--lap),#5C97E0);color:#fff;font-size:12px;display:flex;align-items:center;padding:0 8px;margin:3px 0}
+.bar.g{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#3a2a06}
+.pill{display:inline-block;background:#eef3fb;color:var(--lap2);border:1px solid #cfe0fb;border-radius:20px;padding:3px 12px;margin:3px;font-size:13px}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+footer{color:var(--mut);font-size:12px;text-align:center;padding:16px}
+[dir=rtl] .row .k{min-width:170px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title"></h1></div>
+  <div class="langs">
+    <button data-l="ar" onclick="setLang('ar')">العربية</button>
+    <button data-l="en" onclick="setLang('en')" class="active">English</button>
+    <button data-l="ru" onclick="setLang('ru')">Русский</button>
+  </div>
+  <div class="sub" id="subtitle"></div>
+</header>
+<div class="tabs" id="tabs"></div>
+<main id="main"></main>
+<footer id="footer"></footer>
+<script>
+const T={
+ title:{ar:"Grass — استراتيجية السوشيال والإعلان",en:"Grass — Social & Ads Strategy",ru:"Grass — Стратегия соцсетей и рекламы"},
+ sub:{ar:"فيسبوك وإنستغرام · إطار عمل · لوحة تفاعلية",en:"Facebook & Instagram · framework · interactive dashboard",ru:"Facebook и Instagram · фреймворк · интерактивная панель"},
+ footer:{ar:"إطار عام قابل للتطبيق على أي صفحة — انقر التبويبات وبدّل اللغة",en:"General framework, applicable to any page — click tabs, switch language",ru:"Общий фреймворк для любой страницы — вкладки и переключение языка"}
+};
+const S=[
+{t:{ar:"الأهداف ومؤشرات الأداء",en:"Objectives & KPIs",ru:"Цели и KPI"},
+ rows:[
+ {k:{ar:"الوعي",en:"Awareness",ru:"Узнаваемость"},v:{ar:"الوصول، الانطباعات، CPM، مشاهدات 3 ثوانٍ",en:"Reach, Impressions, CPM, 3s views",ru:"Охват, показы, CPM, просмотры 3с"}},
+ {k:{ar:"التفاعل",en:"Engagement",ru:"Вовлечённость"},v:{ar:"الحفظ، المشاركة، التعليقات، نسبة التفاعل",en:"Saves, Shares, Comments, ER%",ru:"Сохранения, репосты, комментарии, ER%"}},
+ {k:{ar:"المتابعون",en:"Followers",ru:"Подписчики"},v:{ar:"متابعون جدد، زيارات الملف",en:"Net new follows, profile visits",ru:"Прирост подписчиков, визиты профиля"}},
+ {k:{ar:"العملاء/الرسائل",en:"Leads / Messages",ru:"Лиды / Сообщения"},v:{ar:"محادثات، تكلفة العميل، نسبة الرد",en:"Conversations, CPL, reply rate",ru:"Диалоги, CPL, скорость ответа"}},
+ {k:{ar:"المبيعات",en:"Sales",ru:"Продажи"},v:{ar:"الشراء، ROAS، متوسط الطلب، CPA",en:"Purchases, ROAS, AOV, CPA",ru:"Покупки, ROAS, средний чек, CPA"}}],
+ note:{ar:"اضبط خطّ أساس لأسبوعين قبل تثبيت الأهداف.",en:"Set a 2-week baseline before fixing targets.",ru:"Задайте базу за 2 недели до целей."}},
+{t:{ar:"الجمهور والشخصيات",en:"Audience & Personas",ru:"Аудитория и портреты"},
+ rows:[
+ {k:{ar:"مدبّرة المنزل",en:"Home Manager",ru:"Хозяйка дома"},v:{ar:"حلول تنظيف، قيمة ونتائج",en:"Cleaning needs, value & results",ru:"Уборка, ценность и результат"}},
+ {k:{ar:"صاحب سيارة",en:"Car Owner",ru:"Автовладелец"},v:{ar:"عناية بالسيارة، قبل/بعد",en:"Auto-care, before/after",ru:"Автоуход, до/после"}},
+ {k:{ar:"باحث عن عروض",en:"Deal Seeker",ru:"Охотник за скидками"},v:{ar:"عروض، حزم، حسّاس للسعر",en:"Offers, bundles, price-sensitive",ru:"Акции, наборы, цена"}},
+ {k:{ar:"شركات/محترف",en:"B2B / Pro",ru:"B2B / Профи"},v:{ar:"كميات، احترافي، موثوقية",en:"Bulk, professional-grade, reliability",ru:"Опт, профикласс, надёжность"}},
+ {k:{ar:"عميل متكرّر",en:"Repeat Customer",ru:"Постоянный клиент"},v:{ar:"ولاء، إعادة شراء، منتجات جديدة",en:"Loyalty, restock, new products",ru:"Лояльность, докупка, новинки"}}]},
+{t:{ar:"التموضع ونبرة الصوت",en:"Positioning & Voice",ru:"Позиционирование и тон"},
+ rows:[
+ {k:{ar:"القيمة",en:"Value",ru:"Ценность"},v:{ar:"تنظيف وعناية فعّالة وموثوقة للمنزل والمحترف والسيارة",en:"Effective, trusted cleaning & care — home, pro, auto",ru:"Эффективный, надёжный уход — дом, профи, авто"}},
+ {k:{ar:"النبرة",en:"Voice",ru:"Тон"},v:{ar:"عملية، واثقة، مفيدة — أظهر نتائج حقيقية",en:"Helpful, confident, practical — show real results",ru:"Полезный, уверенный, практичный — реальные результаты"}},
+ {k:{ar:"افعل/لا تفعل",en:"Do / Don't",ru:"Делать / Нет"},v:{ar:"افعل: عروض، قبل/بعد، نصائح، إثبات · تجنّب: مبالغة، ازدحام، مصطلحات",en:"Do: demos, before/after, tips, proof · Don't: hype, clutter, jargon",ru:"Да: демо, до/после, советы · Нет: хайп, перегруз, жаргон"}}]},
+{t:{ar:"استراتيجية المحتوى",en:"Content Strategy",ru:"Контент-стратегия"},
+ bars:[["Demo / Product",20],["Tips / How-to",20],["Before / After",15],["Problem→Solution",10],["Trust / Quality",10],["UGC / Reviews",10],["Offers",5],["Seasonal",5],["Educational",3],["Engagement",2]],
+ rows:[
+ {k:{ar:"الصيغ",en:"Formats",ru:"Форматы"},v:{ar:"Reel 9:16 · Carousel 4:5 · Post 4:5/1:1 · Story 9:16",en:"Reel 9:16 · Carousel 4:5 · Post 4:5/1:1 · Story 9:16",ru:"Reel 9:16 · Carousel 4:5 · Post 4:5/1:1 · Story 9:16"}},
+ {k:{ar:"الإيقاع",en:"Cadence",ru:"Частота"},v:{ar:"إنستغرام ~7/أسبوع · فيسبوك ~4/أسبوع · ستوري معظم الأيام",en:"IG ~7/week · FB ~4/week · Stories most days",ru:"IG ~7/нед · FB ~4/нед · сторис почти ежедневно"}},
+ {k:{ar:"القمع",en:"Funnel",ru:"Воронка"},v:{ar:"TOFU: ريلز/نصائح · MOFU: كاروسيل/إثبات · BOFU: عروض/UGC",en:"TOFU: Reels/tips · MOFU: carousel/proof · BOFU: offers/UGC",ru:"TOFU: Reels/советы · MOFU: карусель/proof · BOFU: акции/UGC"}}],
+ note:{ar:"النِسب = مزيج الركائز المقترح %.",en:"Bars = suggested pillar mix %.",ru:"Полосы = предлагаемый микс пилларов %."}},
+{t:{ar:"استراتيجية الإعلان",en:"Advertising Strategy",ru:"Рекламная стратегия"},
+ budget:[["Awareness",30],["Consideration",30],["Conversion",30],["Retention",10]],
+ rows:[
+ {k:{ar:"الوعي",en:"Awareness",ru:"Узнаваемость"},v:{ar:"ODAX وعي/تفاعل · جمهور واسع+اهتمامات",en:"ODAX Awareness/Engagement · broad+interest",ru:"ODAX Узнаваемость · широкая+интересы"}},
+ {k:{ar:"الاهتمام",en:"Consideration",ru:"Рассмотрение"},v:{ar:"زيارات/تفاعل · اهتمامات+lookalike",en:"Traffic/Engagement · interest+lookalike",ru:"Трафик · интересы+lookalike"}},
+ {k:{ar:"التحويل",en:"Conversion",ru:"Конверсия"},v:{ar:"مبيعات/عملاء · retargeting+كتالوج/DPA",en:"Sales/Leads · retargeting+catalog/DPA",ru:"Продажи · ретаргет+каталог/DPA"}},
+ {k:{ar:"الاحتفاظ",en:"Retention",ru:"Удержание"},v:{ar:"مبيعات/رسائل · عملاء+متكرّر",en:"Sales/Messages · customers+repeat",ru:"Продажи · клиенты+повторные"}},
+ {k:{ar:"الجماهير",en:"Audiences",ru:"Аудитории"},v:{ar:"Cold · Interest · Lookalike 1-3% · Retargeting · Custom",en:"Cold · Interest · Lookalike 1-3% · Retargeting · Custom",ru:"Cold · Interest · Lookalike 1-3% · Retargeting · Custom"}},
+ {k:{ar:"اختبار A/B",en:"A/B Testing",ru:"A/B-тесты"},v:{ar:"اختبر متغيّراً واحداً: الخطّاف/الكرييتف/الجمهور",en:"Test one variable: hook / creative / audience",ru:"Один фактор: хук / креатив / аудитория"}}],
+ note:{ar:"النِسب = توزيع ميزانية مبدئي %.",en:"Bars = starting budget split %.",ru:"Полосы = стартовый сплит бюджета %."}},
+{t:{ar:"القياس والتقارير",en:"Measurement & Reporting",ru:"Измерение и отчётность"},
+ rows:[
+ {k:{ar:"المؤشرات",en:"Metrics",ru:"Метрики"},v:{ar:"CTR, CPM, CPC, CPL, ROAS, التكرار",en:"CTR, CPM, CPC, CPL, ROAS, frequency",ru:"CTR, CPM, CPC, CPL, ROAS, частота"}},
+ {k:{ar:"التواتر",en:"Cadence",ru:"Частота"},v:{ar:"مراجعة أسبوعية + تقرير شهري معمّق",en:"Weekly check-in + monthly deep report",ru:"Еженедельно + ежемесячный отчёт"}},
+ {k:{ar:"التتبّع",en:"Tracking",ru:"Отслеживание"},v:{ar:"UTM على كل الروابط · قارن بالأساس والمعايير · أوقف الإعلان المُتعب (تكرار>2-3)",en:"UTM on all links · compare vs baseline/benchmarks · cut fatigued ads (freq>2-3)",ru:"UTM на ссылках · сравнение с базой · отключать усталые объявления (частота>2-3)"}}]},
+{t:{ar:"الأساسيات والإعداد",en:"Foundations / Setup",ru:"Основы и настройка"},
+ rows:[
+ {k:{ar:"التتبّع",en:"Tracking",ru:"Трекинг"},v:{ar:"Pixel + Conversions API مثبّت ومتحقَّق",en:"Pixel + Conversions API installed & verified",ru:"Pixel + Conversions API установлены"}},
+ {k:{ar:"الكتالوج",en:"Catalog",ru:"Каталог"},v:{ar:"كتالوج منتجات للإعلانات الديناميكية",en:"Product Catalog for dynamic/catalog ads",ru:"Каталог товаров для динамической рекламы"}},
+ {k:{ar:"الحساب",en:"Account",ru:"Аккаунт"},v:{ar:"نظافة Business/Page · وسيلة دفع · أذونات",en:"Business/Page hygiene · payment · permissions",ru:"Порядок в Business/Page · оплата · доступы"}},
+ {k:{ar:"الأصول",en:"Assets",ru:"Ассеты"},v:{ar:"قوالب تصدير 9:16 و4:5 · محتوى أصلي بلا علامة مائية",en:"Export templates 9:16 & 4:5 · original, no watermarks",ru:"Шаблоны 9:16 и 4:5 · оригинал без водяных знаков"}}]}
+];
+let lang="en",tab=0;
+function setLang(l){lang=l;document.documentElement.lang=l;document.documentElement.dir=(l==="ar")?"rtl":"ltr";document.querySelectorAll(".langs button").forEach(b=>b.classList.toggle("active",b.dataset.l===l));render();}
+function render(){
+ document.getElementById("title").textContent=T.title[lang];
+ document.getElementById("subtitle").textContent=T.sub[lang];
+ document.getElementById("footer").textContent=T.footer[lang];
+ const tabs=document.getElementById("tabs");tabs.innerHTML="";
+ S.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.t[lang];b.className=i===tab?"active":"";b.onclick=()=>{tab=i;render();};tabs.appendChild(b);});
+ const s=S[tab];let h=`<div class="card"><h2>${s.t[lang]}</h2>`;
+ if(s.bars){h+=s.bars.map(b=>`<div class="bar" style="width:${40+b[1]*2.6}%">${b[0]} — ${b[1]}%</div>`).join("");}
+ if(s.budget){h+=s.budget.map(b=>`<div class="bar g" style="width:${40+b[1]*1.8}%">${b[0]} — ${b[1]}%</div>`).join("");}
+ if(s.rows){h+=s.rows.map(r=>`<div class="row"><span class="k">${r.k[lang]}</span><span>${r.v[lang]}</span></div>`).join("");}
+ if(s.note){h+=`<div class="note">${s.note[lang]}</div>`;}
+ h+="</div>";
+ document.getElementById("main").innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
